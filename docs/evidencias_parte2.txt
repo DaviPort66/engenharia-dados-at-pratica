@@ -1,0 +1,206 @@
+=== Estado inicial ===
+professor: 15, estudante: 13, curso: 5, turma: 27, usuários: 28, vínculos: 13, cursa: 77
+
+=== CURSO ===
+
+[inserir] curso.inserir('Curso Demonstração', 'Bacharelado', 'Noturno', 'Campus Demo', 'Graduação')
+   retorno: 6
+   no banco (curso): {_id: ObjectId('6b0b8d2b1e5d8589a343a992'), idCurso: 6, nome: Curso Demonstração, grau: Bacharelado, turno: Noturno, campus: Campus Demo, nivel: Graduação}
+
+[buscar] curso.buscar(6)
+   {idCurso: 6, nome: Curso Demonstração, grau: Bacharelado, turno: Noturno, campus: Campus Demo, nivel: Graduação}
+
+[listar] curso.listar()
+   {idCurso: 1, nome: Ciência da Computação, grau: Bacharelado, turno: Vespertino, campus: São Cristóvão, nivel: Graduação}
+   {idCurso: 2, nome: Sistemas de Informação, grau: Bacharelado, turno: Noturno, campus: São Cristóvão, nivel: Graduação}
+   {idCurso: 3, nome: Sistemas de Informação, grau: Bacharelado, turno: Matutino, campus: Itabaiana, nivel: Graduação}
+   {idCurso: 4, nome: Engenharia de Computação, grau: Bacharelado, turno: Vespertino, campus: São Cristóvão, nivel: Graduação}
+   {idCurso: 5, nome: Inteligência Artificial, grau: Bacharelado, turno: Vespertino, campus: São Cristóvão, nivel: Graduação}
+   {idCurso: 6, nome: Curso Demonstração, grau: Bacharelado, turno: Noturno, campus: Campus Demo, nivel: Graduação}
+
+[atualizar] curso.atualizar(6, {'turno': 'Vespertino'})
+   retorno: 1
+   no banco (curso): {_id: ObjectId('6b0b8d2b1e5d8589a343a992'), idCurso: 6, nome: Curso Demonstração, grau: Bacharelado, turno: Vespertino, campus: Campus Demo, nivel: Graduação}
+
+[domínio (ENUM)] curso.inserir('Curso X', 'Bacharelado', 'Integral', 'Campus Demo', 'Graduação')
+   recusado -> Valor viola o domínio ou o NOT NULL da coleção: turno: valor fora da lista de opções
+
+[NOT NULL] curso.inserir('Curso X', 'Bacharelado', None, 'Campus Demo', 'Graduação')
+   recusado -> Valor viola o domínio ou o NOT NULL da coleção: turno: não pode ser nulo (NOT NULL)
+
+[UNIQUE uq_curso (nome, turno, campus, nivel)] repetir o curso 1
+   recusado -> Violação de chave/unicidade (uq_curso): já existe um registro com esse valor {'nome': 'Ciência da Computação', 'turno': 'Vespertino', 'campus': 'São Cristóvão', 'nivel': 'Graduação'}.
+
+=== ESTUDANTE ===
+
+[inserir] estudante.inserir('EDEMO1', None, 7.5, 2026)  (sem usuário; MC é DECIMAL(2): vira 8)
+   retorno: 1
+   no banco (estudante): {_id: ObjectId('6b0b8d2c1e5d8589a343a996'), mat_estudante: EDEMO1, usuario: null, MC: 8, ano_ingresso: 2026, vinculos: []}
+
+[buscar] estudante.buscar('EDEMO1')
+   {mat_estudante: EDEMO1, usuario: null, MC: 8, ano_ingresso: 2026, vinculos: []}
+
+[listar] estudante.listar()  (3 primeiros)
+   {mat_estudante: E101, cpf: 22222222201, nome: Steve Jobs, MC: 7, ano_ingresso: 2021, vinculos: 1}
+   {mat_estudante: E102, cpf: 22222222202, nome: Paul Bell, MC: 8, ano_ingresso: 2021, vinculos: 1}
+   {mat_estudante: E103, cpf: 22222222203, nome: Alan Turing, MC: 7, ano_ingresso: 2021, vinculos: 1}
+
+[atualizar] estudante.atualizar('EDEMO1', {'MC': 9})
+   retorno: 1
+   no banco (estudante): {mat_estudante: EDEMO1, MC: 9}
+
+[chave primária] estudante.inserir('EDEMO1', None, 5, 2026)
+   recusado -> Violação de chave/unicidade (pk_estudante): já existe um registro com esse valor {'mat_estudante': 'EDEMO1'}.
+
+[domínio] estudante.inserir('EDEMO2', None, 150, 2026)  (MC acima de 2 dígitos)
+   recusado -> Valor viola o domínio ou o NOT NULL da coleção: MC: valor fora do intervalo permitido
+
+[domínio] estudante.inserir('EDEMO001', None, 5, 2026)  (matrícula com mais de 7 caracteres)
+   recusado -> Valor viola o domínio ou o NOT NULL da coleção: mat_estudante: texto maior que o tamanho máximo (7 caracteres)
+
+[integridade referencial] estudante.inserir('EDEMO2', 12345678900, 5, 2026)  (CPF sem usuário)
+   recusado -> Violação de integridade referencial (fk_usuario): não existe usuário com cpf 12345678900.
+
+=== USUÁRIO (incorporado no estudante ou no professor) ===
+
+[preparação] professor PDEMO sem usuário, gravado direto na coleção professor
+   no banco (professor): {_id: ObjectId('6b0b8d2e1e5d8589a343a99a'), mat_professor: PDEMO, usuario: null, departamento: DCOMP, formacao: Mestrado, data_admissao: 2026-02-01, tipo_jornada_trabalho: 40h, salario: 5000.0}
+
+[inserir] usuario.inserir(99999999901, 'Usuária Demo', '2001-05-10', ['demo@ufs.br'], ['79999990000'], 'demo', 'segredo', 'estudante', 'EDEMO1')
+   retorno: 1
+   no banco (estudante): {_id: ObjectId('6b0b8d2c1e5d8589a343a996'), mat_estudante: EDEMO1, usuario: {cpf: 99999999901, nome: Usuária Demo, data_nascimento: 2001-05-10, email: [demo@ufs.br], telefone: [79999990000], login: demo, senha: 40847951488f9395f242f30ed27cdc47}, MC: 9, ano_ingresso: 2026, vinculos: []}
+
+[buscar] usuario.buscar(99999999901)
+   {cpf: 99999999901, nome: Usuária Demo, data_nascimento: 2001-05-10, email: [demo@ufs.br], telefone: [79999990000], login: demo, incorporado_em: [estudante EDEMO1]}
+
+[listar] usuario.listar()  (3 primeiros por nome)
+   {cpf: 22222222211, nome: Abraham Silberschatz, data_nascimento: 1956-01-10, email: [silberchatz@sgbd.com], telefone: null, login: abraham, incorporado_em: [estudante E111]}
+   {cpf: 22222222205, nome: Ada Lovelace, data_nascimento: 1985-11-27, email: null, telefone: null, login: ada, incorporado_em: [estudante E105]}
+   {cpf: 22222222203, nome: Alan Turing, data_nascimento: 1912-07-23, email: null, telefone: null, login: alan, incorporado_em: [estudante E103]}
+
+[atualizar] usuario.atualizar(99999999901, {'nome': 'Usuária Demo Atualizada', 'telefone': ['79988887777']})
+   retorno: 1
+   no banco (estudante): {mat_estudante: EDEMO1, usuario: {cpf: 99999999901, nome: Usuária Demo Atualizada, data_nascimento: 2001-05-10, email: [demo@ufs.br], telefone: [79988887777], login: demo, senha: 40847951488f9395f242f30ed27cdc47}}
+
+[chave primária] usuario.inserir(99999999901, 'Outra', ..., 'professor', 'PDEMO')
+   recusado -> Violação de chave/unicidade (pk_usuario): já existe usuário com cpf 99999999901. Para ligar esse usuário a um estudante, informe o CPF no cadastro do estudante.
+
+[UNIQUE login] usuario.inserir(99999999902, 'Professora Demo', ..., login='demo', 'professor', 'PDEMO')
+   recusado -> Violação de chave/unicidade (usuario_login_key): o login 'demo' já é do usuário de cpf 99999999901.
+
+[NOT NULL] usuario.inserir(99999999902, None, ..., 'professor', 'PDEMO')
+   recusado -> Valor viola o domínio ou o NOT NULL da coleção: usuario.nome: não pode ser nulo (NOT NULL)
+
+[domínio] usuario.inserir(99999999902, 'Professora Demo', ..., login com 50 caracteres, 'professor', 'PDEMO')
+   recusado -> Valor viola o domínio ou o NOT NULL da coleção: usuario.login: texto maior que o tamanho máximo (45 caracteres)
+
+[documento que já tem usuário] usuario.inserir(99999999902, 'Professora Demo', ..., 'estudante', 'EDEMO1')
+   recusado -> O estudante EDEMO1 já tem usuário (cpf 99999999901).
+
+[inserir] usuario.inserir(99999999902, 'Professora Demo', '1990-01-20', ['prof.demo@ufs.br'], [], 'demo2', 'segredo2', 'professor', 'PDEMO')
+   retorno: 1
+   no banco (professor): {mat_professor: PDEMO, usuario: {cpf: 99999999902, nome: Professora Demo, data_nascimento: 1990-01-20, email: [prof.demo@ufs.br], telefone: [], login: demo2, senha: 2239002d26675cc8425bcbcd3a190dd9}}
+
+=== A MESMA PESSOA COMO PROFESSOR E ESTUDANTE (duas cópias do usuário) ===
+
+[inserir] estudante.inserir('EDEMO2', 99999999902, 6, 2026)  (copia o usuário do professor PDEMO)
+   retorno: 1
+   no banco (estudante): {mat_estudante: EDEMO2, usuario: {cpf: 99999999902, nome: Professora Demo, data_nascimento: 1990-01-20, email: [prof.demo@ufs.br], telefone: [], login: demo2, senha: 2239002d26675cc8425bcbcd3a190dd9}}
+
+[buscar] usuario.buscar(99999999902)
+   {cpf: 99999999902, nome: Professora Demo, data_nascimento: 1990-01-20, email: [prof.demo@ufs.br], telefone: [], login: demo2, incorporado_em: [estudante EDEMO2, professor PDEMO]}
+
+[atualizar] usuario.atualizar(99999999902, {'telefone': ['79911112222']})  (atualiza as duas cópias)
+   retorno: 2
+   no banco (professor): {mat_professor: PDEMO, usuario: {telefone: [79911112222]}}
+   no banco (estudante): {mat_estudante: EDEMO2, usuario: {telefone: [79911112222]}}
+
+[UNIQUE uq_cpf] estudante.inserir('EDEMO3', 99999999902, 5, 2026)  (CPF já usado pelo estudante EDEMO2)
+   recusado -> Violação de chave/unicidade (uq_cpf): já existe um registro com esse valor {'usuario.cpf': 99999999902}.
+
+[UNIQUE login entre coleções] usuario.atualizar(99999999901, {'login': 'demo2'})  (login do 99999999902)
+   recusado -> Violação de chave/unicidade (usuario_login_key): o login 'demo2' já é do usuário de cpf 99999999902.
+
+=== VÍNCULO (incorporado no estudante) ===
+
+[inserir] vinculo.inserir('EDEMO1', 6, '2026-03-01', 'Ativo', None)
+   retorno: 14
+   no banco (estudante): {mat_estudante: EDEMO1, vinculos: [{idVinculo: 14, curso: 6, data_entrada: 2026-03-01, status: Ativo, data_saida: null}]}
+
+[buscar] vinculo.buscar(14)  (com o nome do estudante e o do curso)
+   {idVinculo: 14, mat_estudante: EDEMO1, estudante: Usuária Demo Atualizada, curso: 6, nome_curso: Curso Demonstração, data_entrada: 2026-03-01, status: Ativo, data_saida: null}
+
+[listar] vinculo.listar()  (3 primeiros)
+   {idVinculo: 1, mat_estudante: E101, estudante: Steve Jobs, curso: 3, nome_curso: Sistemas de Informação, data_entrada: null, status: Ativo, data_saida: null}
+   {idVinculo: 2, mat_estudante: E102, estudante: Paul Bell, curso: 2, nome_curso: Sistemas de Informação, data_entrada: null, status: Ativo, data_saida: null}
+   {idVinculo: 3, mat_estudante: E103, estudante: Alan Turing, curso: 1, nome_curso: Ciência da Computação, data_entrada: null, status: Ativo, data_saida: null}
+
+[atualizar] vinculo.atualizar(14, {'status': 'Formando'})
+   retorno: 1
+   no banco (estudante): {mat_estudante: EDEMO1, vinculos: [{idVinculo: 14, curso: 6, data_entrada: 2026-03-01, status: Formando, data_saida: null}]}
+
+[integridade referencial] vinculo.inserir('EDEMO1', 999, '2026-03-01', 'Ativo', None)  (curso inexistente)
+   recusado -> Violação de integridade referencial (vinculo.fk_curso): idCurso = 999 não existe em curso.
+
+[integridade referencial] vinculo.inserir('X999', 1, '2026-03-01', 'Ativo', None)  (estudante inexistente)
+   recusado -> Violação de integridade referencial: não existe estudante com matrícula X999.
+
+[domínio (ENUM)] vinculo.atualizar(14, {'status': 'Trancado'})
+   recusado -> Valor viola o domínio ou o NOT NULL da coleção: vinculos[0].status: valor fora da lista de opções
+
+[atualizar] vinculo.atualizar(14, {'mat_estudante': 'EDEMO2'})  (move para outro estudante)
+   retorno: 1
+   no banco (estudante): {mat_estudante: EDEMO1, vinculos: []} | {mat_estudante: EDEMO2, vinculos: [{idVinculo: 14, curso: 6, data_entrada: 2026-03-01, status: Formando, data_saida: null}]}
+
+[inserir] vinculo.inserir('EDEMO1', 2, '2026-03-01', 'Ativo', None)
+   retorno: 15
+
+[deletar] vinculo.deletar(15)
+   excluídos: 1
+   efeito: item removido de estudante EDEMO1.vinculos
+   no banco (estudante): {mat_estudante: EDEMO1, vinculos: []}
+
+=== AÇÕES REFERENCIAIS NO DELETE ===
+
+[deletar curso] curso.deletar(6)  (vinculo.curso é ON DELETE SET NULL)
+   excluídos: 1
+   efeito: vinculo.fk_curso (ON DELETE SET NULL): curso = null em 1 item(ns) de estudante.vinculos (1 documento(s))
+   no banco (estudante): {mat_estudante: EDEMO2, vinculos: [{idVinculo: 14, curso: null, data_entrada: 2026-03-01, status: Formando, data_saida: null}]}
+
+[deletar usuário] usuario.deletar(99999999901)  (estudante.cpf é ON DELETE SET NULL)
+   excluídos: 1
+   efeito: fk_usuario (ON DELETE SET NULL): usuario = null em estudante EDEMO1
+   no banco (estudante): {mat_estudante: EDEMO1, usuario: null}
+
+[deletar estudante com plano] estudante.deletar('E103')  (plano.mat_estudante faz parte da chave)
+   recusado -> Violação de integridade referencial (plano.fk_mat_estudante): a FK é ON DELETE SET NULL, mas mat_estudante faz parte da chave de plano e não pode ser nulo (1 documento(s) apontam para este registro).
+   no banco (estudante): {mat_estudante: E103, MC: 7}
+
+[preparação] EDEMO2 matriculado na turma 5 (tabela cursa, incorporada em turma.alunos)
+   no banco (turma): {id_turma: 5, alunos: [{mat_estudante: E104, nota: 8.7}, {mat_estudante: E109, nota: null}, {mat_estudante: EDEMO2, nota: 9.0}]}
+
+[deletar estudante] estudante.deletar('EDEMO2')  (cursa: CASCADE; o vínculo e o usuário incorporados saem junto)
+   excluídos: 1
+   efeito: cursa.fk_estudante (ON DELETE CASCADE): 1 item(ns) removido(s) de turma.alunos (1 documento(s))
+   efeito: incorporado: 1 subdocumento(s) estudante.usuario saíram junto
+   efeito: incorporado: 1 item(ns) de estudante.vinculos saíram junto
+   efeito: usuário cpf 99999999902: continua incorporado em professor PDEMO
+   no banco (turma): {id_turma: 5, alunos: [{mat_estudante: E104, nota: 8.7}, {mat_estudante: E109, nota: null}]}
+
+[buscar] usuario.buscar(99999999902)  (a cópia do professor continua)
+   {cpf: 99999999902, nome: Professora Demo, data_nascimento: 1990-01-20, email: [prof.demo@ufs.br], telefone: [79911112222], login: demo2, incorporado_em: [professor PDEMO]}
+
+[deletar usuário] usuario.deletar(99999999902)
+   excluídos: 1
+   efeito: fk_usuario (ON DELETE SET NULL): usuario = null em professor PDEMO
+   no banco (professor): {mat_professor: PDEMO, usuario: null}
+
+[deletar estudante] estudante.deletar('EDEMO1')
+   excluídos: 1
+   no banco (estudante): nenhum documento
+
+=== Estado final ===
+professor: 15, estudante: 13, curso: 5, turma: 27, usuários: 28, vínculos: 13, cursa: 77
+Igual ao estado inicial.
+(Os contadores de idCurso e idVinculo avançaram, como as sequências do Postgres.)
+Integridade: nenhum problema encontrado.
