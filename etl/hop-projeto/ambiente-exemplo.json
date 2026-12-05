@@ -1,0 +1,37 @@
+{
+  "variables" : [ {
+    "name" : "DIR_CSV",
+    "value" : "C:\\caminho\\do\\repositorio\\etl\\dados",
+    "description" : "Pasta com unidades.csv, componentes.csv, docentes.csv e turmas_2020.csv a turmas_2026.csv (baixados do dados.ufs.br e renomeados)"
+  }, {
+    "name" : "DW_HOST", "value" : "localhost", "description" : "Postgres do esquema estrela: localhost ou o endpoint do RDS"
+  }, {
+    "name" : "DW_PORT", "value" : "5432", "description" : ""
+  }, {
+    "name" : "DW_DB", "value" : "dw", "description" : "Banco criado para o esquema estrela (sql/estrela.sql)"
+  }, {
+    "name" : "DW_USER", "value" : "etl_user", "description" : "Usuário do ETL (sql/estrela_usuario_etl.sql)"
+  }, {
+    "name" : "DW_PASS", "value" : "", "description" : "Preencher só na cópia local (.env-local.json), que o .gitignore deixa fora do git"
+  }, {
+    "name" : "PG_HOST", "value" : "localhost", "description" : "Postgres da Parte 1 (fonte)"
+  }, {
+    "name" : "PG_PORT", "value" : "5432", "description" : ""
+  }, {
+    "name" : "PG_DB", "value" : "universidade", "description" : "Banco que tem o esquema universidade"
+  }, {
+    "name" : "PG_USER", "value" : "admin", "description" : "Usuário com leitura no esquema universidade"
+  }, {
+    "name" : "PG_PASS", "value" : "", "description" : "Preencher só na cópia local"
+  }, {
+    "name" : "MONGO_HOST", "value" : "localhost", "description" : "MongoDB da Parte 2: na AWS, o IP público da instância EC2, que muda quando o laboratório reinicia"
+  }, {
+    "name" : "MONGO_PORT", "value" : "27017", "description" : ""
+  }, {
+    "name" : "MONGO_DB", "value" : "universidade", "description" : "Banco da Parte 2"
+  }, {
+    "name" : "MONGO_USER", "value" : "admin", "description" : ""
+  }, {
+    "name" : "MONGO_PASS", "value" : "", "description" : "Preencher só na cópia local"
+  } ]
+}
