@@ -927,13 +927,14 @@
   <transform>
     <type>TableInput</type>
     <name>Table input</name>
-    <sql>SELECT TRIM(u.nome) AS nome,
+    <sql>SELECT COALESCE(TRIM(u.nome), p.mat_professor) AS nome,
        p.tipo_jornada_trabalho::text AS tipo_jornada,
        p.formacao::text AS formacao,
        TRIM(p.departamento) AS sigla_depto_lot,
        p.mat_professor
 FROM universidade.professor p
-JOIN universidade.usuario u ON u.cpf = p.cpf</sql>
+-- LEFT JOIN: o professor sem usuário (cpf nulo) continua na dimensão, com a matrícula no lugar do nome
+LEFT JOIN universidade.usuario u ON u.cpf = p.cpf</sql>
     <limit>0</limit>
     <execute_each_row>N</execute_each_row>
     <variables_active>N</variables_active>

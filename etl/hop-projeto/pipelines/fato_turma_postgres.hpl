@@ -19,8 +19,8 @@
     <type>TableInput</type>
     <name>Table input</name>
     <sql>SELECT t.id_turma, t.cod_disc, t.numero, t.ano, t.semestre AS periodo,
-       c.matriculados, c.media_notas, c.aprovados, c.reprovados,
-       p.mat_professor, u.nome
+       COALESCE(c.matriculados, 0) AS matriculados, c.media_notas, c.aprovados, c.reprovados,
+       p.mat_professor, COALESCE(TRIM(u.nome), p.mat_professor) AS nome
 FROM universidade.turma t
 LEFT JOIN (
     SELECT id_turma,

@@ -22,7 +22,7 @@
     <fields_name/>
     <json_query>{ $addFields: { notas: { $filter: { input: "$alunos.nota", as: "n", cond: { $ne: ["$$n", null] } } } } },
 { $project: { _id: 0, numero: 1, cod_disc: 1, ano: 1, periodo: "$semestre", professores: 1,
-  matriculados: { $cond: [{ $gt: [{ $size: "$alunos" }, 0] }, { $size: "$alunos" }, null] },
+  matriculados: { $size: { $ifNull: ["$alunos", []] } },
   media_notas: { $cond: [{ $gt: [{ $size: "$notas" }, 0] }, { $round: [{ $avg: "$notas" }, 2] }, null] },
   aprovados: { $cond: [{ $gt: [{ $size: "$notas" }, 0] }, { $size: { $filter: { input: "$notas", as: "n", cond: { $gte: ["$$n", 5] } } } }, null] },
   reprovados: { $cond: [{ $gt: [{ $size: "$notas" }, 0] }, { $size: { $filter: { input: "$notas", as: "n", cond: { $lt: ["$$n", 5] } } } }, null] } } },
