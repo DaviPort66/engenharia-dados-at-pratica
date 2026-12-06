@@ -2,7 +2,8 @@
 
 Este documento cobre a Parte 3 do trabalho: o esquema estrela que modela as turmas de graduação, as
 fontes que o alimentam (o PostgreSQL da Parte 1, o MongoDB da Parte 2 e os CSVs do dados.ufs.br), as
-regras usadas para integrar essas fontes e o passo a passo para rodar os pipelines do Apache Hop.
+regras usadas para integrar essas fontes e o passo a passo para rodar os pipelines do Apache Hop, na
+máquina local e na AWS.
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -12,6 +13,7 @@ regras usadas para integrar essas fontes e o passo a passo para rodar os pipelin
 | `etl/hop-projeto/workflows/workflow_estrela.hwf` | roda todos os pipelines na ordem certa |
 | `etl/hop-projeto/pipelines/` | um pipeline por dimensão e um por fonte do fato |
 | `etl/hop-projeto/ambiente-exemplo.json` | as variáveis que o Hop precisa, sem senhas |
+| `docs/evidencias_parte3.txt` | carga do zero no RDS: tempo e linhas de cada pipeline |
 
 ---
 
@@ -189,7 +191,8 @@ hop-run.bat --project=etl-estrela --environment=local --runconfig=local --file="
 
 O workflow roda, nesta ordem: as dimensões de semestre, departamento e disciplina; as três etapas da
 dimensão professor (Docentes, nomes das Turmas e MongoDB); a limpeza do fato; e o fato do CSV, do
-PostgreSQL e do MongoDB. Leva cerca de 30 segundos. No log, cada transformação termina com uma linha
+PostgreSQL e do MongoDB. Na máquina local leva cerca de 30 segundos; no RDS da AWS, uns 11 minutos
+(seção 5.2). No log, cada transformação termina com uma linha
 `Processamento terminado (I=..., O=..., R=..., W=...)` com a quantidade de linhas.
 
 Pelo Hop GUI, o caminho equivalente é: selecionar o projeto `etl-estrela` e o ambiente `local` na barra
@@ -216,7 +219,90 @@ longo do semestre, então um download mais novo pode dar números um pouco difer
 | `dim_professor` | 3.247 (1.810 do CSV de docentes, 15 do script, 1.422 só com o nome) |
 | `fato_turma` | 92.404 (92.377 do CSV, em 72.466 turmas; 27 do PostgreSQL; 0 do MongoDB) |
 
-## 5. Referências
+## 5. Rodar na AWS e no dia da avaliação
+
+Na avaliação, as tabelas do esquema estrela estarão vazias, e os pipelines serão executados num computador
+da UFS com o Apache Hop, gravando no `dw` do RDS. As fontes também ficam na AWS: o banco da Parte 1 no
+mesmo RDS e o MongoDB da Parte 2 numa instância EC2.
+
+### 5.1 Ambiente `aws` do Hop
+
+Copie `etl/hop-projeto/ambiente-exemplo.json` para `etl/hop-projeto/.env-aws.json`, que também fica fora
+do git, e preencha:
+
+| Variável | Valor |
+|---|---|
+| `DW_HOST` e `PG_HOST` | o endpoint do RDS |
+| `DW_DB` e `PG_DB` | `dw` e o banco da Parte 1 no RDS (`universidade`) |
+| `DW_USER` e `PG_USER` | `etl_user`, com a senha definida no RDS |
+| `MONGO_HOST` | o IP público da instância EC2, que muda quando o laboratório reinicia |
+
+No Prompt, na pasta do Hop e com o `PROJ` da seção 4.4, registre o ambiente e rode o workflow com ele:
+
+```bat
+hop-conf.bat --environment-create --environment=aws --environment-project=etl-estrela --environment-purpose=Production --environment-config-files="%PROJ%\.env-aws.json"
+hop-run.bat --project=etl-estrela --environment=aws --runconfig=local --file="%PROJ%\workflows\workflow_estrela.hwf" --level=Basic > "%PROJ%\..\dados\execucao_hop_aws.log" 2>&1
+```
+
+Se uma etapa falhar no meio (o MongoDB recusar a senha, por exemplo), corrija e rode o workflow de novo
+desde o início: as dimensões usam *Insert / Update* e o fato é apagado no começo, então nada se duplica.
+
+### 5.2 Desempenho
+
+Na máquina local, a carga do zero leva cerca de 35 segundos; no RDS, uns 11 minutos. A diferença é a
+distância: o RDS fica em us-east-1 (Virgínia, EUA), e cada ida e volta até ele leva cerca de 0,12 s. O
+*Insert / Update* faz duas idas por linha, uma para procurar a chave e outra para gravar, o que somava 49
+minutos só nas 13.002 disciplinas. Por isso os pipelines têm dois ajustes:
+
+- **16 cópias em paralelo do *Insert / Update*** em `dim_disciplina`, `dim_professor` e
+  `dim_professor_turmas`, cada uma com a sua conexão. É seguro porque o *Unique rows* que vem antes
+  compara a mesma chave do *Insert / Update*: cada disciplina ou professor chega uma vez só e vai para
+  uma cópia só.
+- **Tabela inteira em memória nas consultas às dimensões pequenas.** O *Database lookup* da
+  `dim_departamento` (em `dim_disciplina`) e o da `dim_professor` (em `fato_turma_csv`) carregam a tabela
+  uma vez (*Load all data from table*), em vez de consultar o RDS a cada linha.
+
+Tempos medidos em 05/12/2026, na carga do zero no RDS a partir de um PC em Sergipe
+(`docs/evidencias_parte3.txt`):
+
+| Etapa | Antes | Com os ajustes |
+|---|---|---|
+| `dim_disciplina` | 48 min 55 s | 3 min 38 s |
+| `dim_professor` | 7 min 7 s | 1 min 10 s |
+| `dim_professor_turmas` | 8 min 10 s | 36 s |
+| `fato_turma_csv` | 7 min 26 s | 2 min 35 s |
+| Workflow inteiro | cerca de 1 h 15 min | 10 min 52 s |
+
+### 5.3 Roteiro do dia da avaliação
+
+Antes do dia:
+
+- Perguntar ao professor que versão do Hop o computador tem, se ele tem internet (para instalar o plugin
+  do MongoDB) e se o grupo pode usar um notebook próprio.
+- Levar num pen drive o repositório e a pasta `etl/dados` com os CSVs, para não depender do download.
+- Conferir que os *security groups* do RDS (porta 5432) e da EC2 (porta 27017) aceitam o IP do computador
+  da avaliação, e testar a conexão a partir da rede da UFS, que pode bloquear essas portas. O roteador do
+  celular serve de plano B. Se as portas forem abertas para qualquer IP, usar senhas fortes.
+
+No dia:
+
+1. Iniciar o laboratório da AWS. O RDS precisa estar *Disponível* (se estiver *Interrompido*: *Ações* >
+   *Iniciar*, e esperar alguns minutos) e a EC2, em execução. Anotar o IP público da EC2 para o
+   `MONGO_HOST`.
+2. Esvaziar o esquema estrela: conectado ao `dw` do RDS como admin, rodar `sql/estrela.sql` e
+   `sql/estrela_usuario_etl.sql`. A senha do `etl_user` continua a mesma. A consulta da seção 4.6 deve
+   voltar sem linhas do fato e com as dimensões zeradas.
+3. Preparar o Hop no computador: Java 21, plugin do MongoDB, projeto (seção 4.4) e ambiente `aws`
+   (seção 5.1).
+4. Rodar o workflow. Pelo Hop GUI, a tela mostra o andamento de cada pipeline enquanto a carga roda.
+5. Mostrar o efeito no banco com a consulta da seção 4.6.
+
+Linhas inseridas pelo CRUD da Parte 1 antes da carga também entram: um professor novo vai para a
+`dim_professor`, e uma turma nova vira linha do fato com fonte `postgres`, ligada ao professor que estiver
+em `leciona`. O CRUD da Parte 2 trabalha com usuário, estudante, vínculo e curso, que não fazem parte do
+esquema estrela.
+
+## 6. Referências
 
 - Enunciado do trabalho prático (Parte 3: integração de dados).
 - Aula 23 (modelagem multidimensional) e aula 27 (Apache Hop) da disciplina.

@@ -1,0 +1,64 @@
+=== Parte 3: carga do esquema estrela no RDS da AWS ===
+Data: 05/12/2026
+Apache Hop 2.20.0 com Java 21, projeto etl-estrela, ambiente aws
+Destino: database dw do RDS (us-east-1), gravado pelo usuário etl_user
+Fontes: PostgreSQL da Parte 1 (database universidade do mesmo RDS), MongoDB da Parte 2 (instância EC2)
+        e CSVs do dados.ufs.br baixados em 29/11/2026
+Execução: workflow_estrela.hwf pelo hop-run, a partir de um PC em Sergipe
+Log completo: etl/dados/execucao_hop_aws_16copias.log (fora do git, como os CSVs)
+
+=== Estado inicial: esquema estrela vazio ===
+(sql/estrela.sql e sql/estrela_usuario_etl.sql rodados de novo no dw do RDS)
+dim_semestre: 0, dim_departamento: 0, dim_disciplina: 0, dim_professor: 0, fato_turma: 0
+etl_user grava no fato: true, etl_user grava na dim_professor: true
+
+=== Execução do workflow ===
+21:10:15 início do workflow_estrela
+
+[dim_semestre]          12 s
+   Insert / update: 36 linhas inseridas
+[dim_departamento]      27 s
+   Insert / update: 111 linhas inseridas
+[dim_disciplina]        3 min 38 s
+   Database lookup: carregou a dim_departamento inteira numa consulta (111 linhas)
+   Insert / update (16 cópias): 13.002 linhas inseridas
+[dim_professor]         1 min 10 s
+   Insert / update (16 cópias): 1.825 linhas inseridas (1.810 do CSV de docentes e 15 do PostgreSQL)
+[dim_professor_turmas]  36 s
+   Insert / update (16 cópias): 3.166 nomes consultados, 1.422 inseridos (os demais já estavam na dimensão)
+[dim_professor_mongo]   20 s
+   MongoDB input: 15 professores lidos, nenhum inserido (todos já tinham vindo do PostgreSQL)
+[Limpar fato_turma]
+   DELETE FROM estrela.fato_turma
+[fato_turma_csv]        2 min 35 s
+   Database lookup 4: carregou a dim_professor inteira numa consulta
+   Table output: 92.377 linhas inseridas
+[fato_turma_postgres]   49 s
+   Table output: 27 linhas inseridas
+[fato_turma_mongo]      1 min 3 s
+   MongoDB input: 27 turmas lidas, nenhuma inserida (todas já tinham vindo do PostgreSQL)
+
+21:21:08 Workflow duration : 652.641 seconds [ 10' 52" ]
+Erros: nenhum (E=0 em todas as transformações)
+
+=== Estado final (consulta da seção 4.6 de docs/parte3_integracao.md) ===
+dim_semestre: 36
+dim_departamento: 111
+dim_disciplina: 13002
+dim_professor: 3247
+fato_turma (postgres): 27
+fato_turma (csv): 92377
+
+=== Desempenho: antes e depois dos ajustes ===
+Mesma carga do zero no mesmo RDS, a partir do mesmo PC. Cada ida e volta até o RDS leva cerca de 0,12 s.
+Antes: Insert / update com uma cópia só e consultas às dimensões sem a tabela em memória.
+Depois: 16 cópias do Insert / update e a tabela inteira em memória nas consultas às dimensões pequenas.
+
+etapa                   antes            depois
+dim_disciplina          48 min 55 s      3 min 38 s
+dim_professor           7 min 7 s        1 min 10 s
+dim_professor_turmas    8 min 10 s       36 s
+fato_turma_csv          7 min 26 s       2 min 35 s
+workflow inteiro        ~1 h 15 min      10 min 52 s
+
+Na máquina local, a mesma carga do zero levou 35 s, com as mesmas contagens.
