@@ -913,7 +913,7 @@
     <update_bypassed>N</update_bypassed>
     <connection>dw</connection>
     <distribute>Y</distribute>
-    <copies>1</copies>
+    <copies>16</copies>
     <GUI>
       <xloc>1328</xloc>
       <yloc>320</yloc>

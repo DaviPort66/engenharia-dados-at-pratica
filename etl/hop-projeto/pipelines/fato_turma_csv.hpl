@@ -881,7 +881,7 @@
     <connection>dw</connection>
     <cache>Y</cache>
     <cache_size>0</cache_size>
-    <cache_load_all>N</cache_load_all>
+    <cache_load_all>Y</cache_load_all>
     <lookup>
       <schema>estrela</schema>
       <table>dim_professor</table>

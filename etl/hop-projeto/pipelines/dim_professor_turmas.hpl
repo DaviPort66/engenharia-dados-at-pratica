@@ -1273,7 +1273,7 @@
     <update_bypassed>N</update_bypassed>
     <connection>dw</connection>
     <distribute>Y</distribute>
-    <copies>1</copies>
+    <copies>16</copies>
     <GUI>
       <xloc>1376</xloc>
       <yloc>112</yloc>

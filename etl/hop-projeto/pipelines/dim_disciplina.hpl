@@ -818,9 +818,9 @@ FROM universidade.disciplina</sql>
     <type>DBLookup</type>
     <name>Database lookup</name>
     <connection>dw</connection>
-    <cache>N</cache>
+    <cache>Y</cache>
     <cache_size>0</cache_size>
-    <cache_load_all>N</cache_load_all>
+    <cache_load_all>Y</cache_load_all>
     <lookup>
       <schema>estrela</schema>
       <table>dim_departamento</table>
@@ -895,7 +895,7 @@ FROM universidade.disciplina</sql>
     <update_bypassed>N</update_bypassed>
     <connection>dw</connection>
     <distribute>Y</distribute>
-    <copies>1</copies>
+    <copies>16</copies>
     <GUI>
       <xloc>1232</xloc>
       <yloc>256</yloc>
