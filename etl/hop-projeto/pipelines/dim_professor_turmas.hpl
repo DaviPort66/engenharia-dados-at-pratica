@@ -400,11 +400,11 @@
         <negated>N</negated>
         <operator>-</operator>
         <leftvalue>situacao_turma</leftvalue>
-        <function>IN LIST</function>
+        <function>&lt;&gt;</function>
         <value>
           <name>constant</name>
           <type>String</type>
-          <text>CONSOLIDADA;ABERTA</text>
+          <text>EXCLUIDA</text>
           <length>-1</length>
           <precision>-1</precision>
           <isnull>N</isnull>
@@ -1046,40 +1046,6 @@
     <attributes/>
   </transform>
   <transform>
-    <type>FilterRows</type>
-    <name>Filter rows 4</name>
-    <compare>
-      <condition>
-        <negated>N</negated>
-        <operator>-</operator>
-        <leftvalue>nivel</leftvalue>
-        <function>=</function>
-        <value>
-          <name>constant</name>
-          <type>String</type>
-          <text>G</text>
-          <length>-1</length>
-          <precision>-1</precision>
-          <isnull>N</isnull>
-          <mask/>
-        </value>
-        <conditions/>
-      </condition>
-    </compare>
-    <send_true_to>Select values</send_true_to>
-    <distribute>Y</distribute>
-    <copies>1</copies>
-    <GUI>
-      <xloc>256</xloc>
-      <yloc>224</yloc>
-    </GUI>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <attributes/>
-  </transform>
-  <transform>
     <type>SelectValues</type>
     <name>Select values</name>
     <fields>
@@ -1307,11 +1273,6 @@
     </hop>
     <hop>
       <from>Text file input 2</from>
-      <to>Filter rows 4</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>Filter rows 4</from>
       <to>Select values</to>
       <enabled>Y</enabled>
     </hop>

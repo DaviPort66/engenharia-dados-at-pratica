@@ -553,40 +553,6 @@
     <attributes/>
   </transform>
   <transform>
-    <type>FilterRows</type>
-    <name>Filter rows</name>
-    <compare>
-      <condition>
-        <negated>N</negated>
-        <operator>-</operator>
-        <leftvalue>nivel</leftvalue>
-        <function>=</function>
-        <value>
-          <name>constant</name>
-          <type>String</type>
-          <text>G</text>
-          <length>-1</length>
-          <precision>-1</precision>
-          <isnull>N</isnull>
-          <mask/>
-        </value>
-        <conditions/>
-      </condition>
-    </compare>
-    <send_true_to>Select values</send_true_to>
-    <distribute>Y</distribute>
-    <copies>1</copies>
-    <GUI>
-      <xloc>400</xloc>
-      <yloc>192</yloc>
-    </GUI>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <attributes/>
-  </transform>
-  <transform>
     <type>SelectValues</type>
     <name>Select values</name>
     <fields>
@@ -909,11 +875,6 @@ FROM universidade.disciplina</sql>
   <order>
     <hop>
       <from>Text file input</from>
-      <to>Filter rows</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>Filter rows</from>
       <to>Select values</to>
       <enabled>Y</enabled>
     </hop>

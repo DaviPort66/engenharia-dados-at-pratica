@@ -1,4 +1,4 @@
--- Esquema estrela: turmas de graduação (Parte 3)
+-- Esquema estrela: turmas da UFS (Parte 3)
 -- Rodar no database "dw" como admin. Pode ser rodado de novo para recriar tudo.
 
 DROP SCHEMA IF EXISTS estrela CASCADE;

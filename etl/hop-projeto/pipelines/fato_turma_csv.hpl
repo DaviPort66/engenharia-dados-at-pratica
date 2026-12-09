@@ -400,50 +400,17 @@
         <negated>N</negated>
         <operator>-</operator>
         <leftvalue>situacao_turma</leftvalue>
-        <function>=</function>
+        <function>&lt;&gt;</function>
         <value>
           <name>constant</name>
           <type>String</type>
-          <text>CONSOLIDADA</text>
+          <text>EXCLUIDA</text>
           <length>-1</length>
           <precision>-1</precision>
           <isnull>N</isnull>
           <mask/>
         </value>
-        <conditions>
-          <condition>
-            <negated>N</negated>
-            <operator>-</operator>
-            <leftvalue>situacao_turma</leftvalue>
-            <function>=</function>
-            <value>
-              <name>constant</name>
-              <type>String</type>
-              <text>CONSOLIDADA</text>
-              <length>-1</length>
-              <precision>-1</precision>
-              <isnull>N</isnull>
-              <mask/>
-            </value>
-            <conditions/>
-          </condition>
-          <condition>
-            <negated>N</negated>
-            <operator>OR</operator>
-            <leftvalue>situacao_turma</leftvalue>
-            <function>=</function>
-            <value>
-              <name>constant</name>
-              <type>String</type>
-              <text>ABERTA</text>
-              <length>-1</length>
-              <precision>-1</precision>
-              <isnull>N</isnull>
-              <mask/>
-            </value>
-            <conditions/>
-          </condition>
-        </conditions>
+        <conditions/>
       </condition>
     </compare>
     <send_true_to>Filter rows 2</send_true_to>
@@ -451,31 +418,6 @@
     <copies>1</copies>
     <GUI>
       <xloc>256</xloc>
-      <yloc>128</yloc>
-    </GUI>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <attributes/>
-  </transform>
-  <transform>
-    <type>FilterRows</type>
-    <name>Filter rows 2</name>
-    <compare>
-      <condition>
-        <negated>N</negated>
-        <operator>-</operator>
-        <leftvalue>docentes</leftvalue>
-        <function>IS NOT NULL</function>
-        <conditions/>
-      </condition>
-    </compare>
-    <send_true_to>Select values</send_true_to>
-    <distribute>Y</distribute>
-    <copies>1</copies>
-    <GUI>
-      <xloc>368</xloc>
       <yloc>128</yloc>
     </GUI>
     <partitioning>
@@ -699,7 +641,7 @@
       </value>
       <orderby/>
       <fail_on_multiple>N</fail_on_multiple>
-      <eat_row_on_failure>Y</eat_row_on_failure>
+      <eat_row_on_failure>N</eat_row_on_failure>
     </lookup>
     <distribute>Y</distribute>
     <copies>1</copies>
@@ -787,7 +729,7 @@
     <name>User defined Java expression</name>
     <formula>
       <field_name>nome_normalizado</field_name>
-      <formula_string>java.text.Normalizer.normalize(prof.trim(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toUpperCase().replaceAll("\\s+", " ").trim()</formula_string>
+      <formula_string>prof == null || prof.trim().length() == 0 ? null : java.text.Normalizer.normalize(prof.trim(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toUpperCase().replaceAll("\\s+", " ").trim()</formula_string>
       <value_type>String</value_type>
       <value_length>-1</value_length>
       <value_precision>-1</value_precision>
@@ -1022,6 +964,143 @@
     <attributes/>
   </transform>
   <transform>
+    <type>SortRows</type>
+    <name>Sort rows 2</name>
+    <fields>
+      <field>
+        <name>sk_disciplina</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+      <field>
+        <name>sk_semestre</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+      <field>
+        <name>codigo_turma</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+      <field>
+        <name>campus_turma</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+      <field>
+        <name>data_inicio</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+      <field>
+        <name>horario</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+      <field>
+        <name>sk_professor</name>
+        <ascending>Y</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+      <field>
+        <name>qtd_matriculados</name>
+        <ascending>N</ascending>
+        <case_sensitive>Y</case_sensitive>
+        <collator_enabled>N</collator_enabled>
+        <collator_strength>0</collator_strength>
+        <presorted>N</presorted>
+      </field>
+    </fields>
+    <directory>${java.io.tmpdir}</directory>
+    <sort_prefix>out</sort_prefix>
+    <sort_size>1000000</sort_size>
+    <free_memory/>
+    <unique_rows>N</unique_rows>
+    <compress>N</compress>
+    <compress_variables/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>736</xloc>
+      <yloc>416</yloc>
+    </GUI>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
+    <type>Unique</type>
+    <name>Unique rows 2</name>
+    <count_rows>N</count_rows>
+    <count_field/>
+    <fields>
+      <field>
+        <name>sk_disciplina</name>
+        <case_insensitive>N</case_insensitive>
+      </field>
+      <field>
+        <name>sk_semestre</name>
+        <case_insensitive>N</case_insensitive>
+      </field>
+      <field>
+        <name>codigo_turma</name>
+        <case_insensitive>N</case_insensitive>
+      </field>
+      <field>
+        <name>campus_turma</name>
+        <case_insensitive>N</case_insensitive>
+      </field>
+      <field>
+        <name>data_inicio</name>
+        <case_insensitive>N</case_insensitive>
+      </field>
+      <field>
+        <name>horario</name>
+        <case_insensitive>N</case_insensitive>
+      </field>
+      <field>
+        <name>sk_professor</name>
+        <case_insensitive>N</case_insensitive>
+      </field>
+    </fields>
+    <reject_duplicate_row>N</reject_duplicate_row>
+    <error_description/>
+    <distribute>Y</distribute>
+    <copies>1</copies>
+    <GUI>
+      <xloc>832</xloc>
+      <yloc>416</yloc>
+    </GUI>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+  </transform>
+  <transform>
     <type>TableOutput</type>
     <name>Table output</name>
     <connection>dw</connection>
@@ -1109,11 +1188,6 @@
     </hop>
     <hop>
       <from>Filter rows</from>
-      <to>Filter rows 2</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>Filter rows 2</from>
       <to>Select values</to>
       <enabled>Y</enabled>
     </hop>
@@ -1179,6 +1253,16 @@
     </hop>
     <hop>
       <from>Select values 2</from>
+      <to>Sort rows 2</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Sort rows 2</from>
+      <to>Unique rows 2</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Unique rows 2</from>
       <to>Table output</to>
       <enabled>Y</enabled>
     </hop>

@@ -1,6 +1,6 @@
-# Parte 3 — Integração de dados: esquema estrela das turmas de graduação
+# Parte 3 — Integração de dados: esquema estrela das turmas
 
-Este documento cobre a Parte 3 do trabalho: o esquema estrela que modela as turmas de graduação, as
+Este documento cobre a Parte 3 do trabalho: o esquema estrela que modela as turmas da UFS, as
 fontes que o alimentam (o PostgreSQL da Parte 1, o MongoDB da Parte 2 e os CSVs do dados.ufs.br), as
 regras usadas para integrar essas fontes e o passo a passo para rodar os pipelines do Apache Hop, na
 máquina local e na AWS.
@@ -79,9 +79,9 @@ erDiagram
 |---|---|---|---|---|
 | `dim_semestre` | `semestre` | — | ano e período de todas as turmas | ano e período |
 | `dim_departamento` | `departamento` | — | Unidades Acadêmicas (só departamentos) | sigla |
-| `dim_disciplina` | `disciplina` | — | Componentes Curriculares de graduação (nível `G`) | código |
+| `dim_disciplina` | `disciplina` | — | Todos os Componentes Curriculares, de qualquer nível (graduação, residência etc.) | código |
 | `dim_professor` | `professor` + `usuario` | coleção `professor` (só o que falta no Postgres) | Docentes e os nomes da coluna `docentes` das Turmas | nome normalizado |
-| `fato_turma` | `turma`, `leciona` e `cursa` | coleção `turma` (só turmas que não vieram do Postgres) | Turmas de 2020 a 2026: graduação, situação CONSOLIDADA ou ABERTA, com docente informado | — |
+| `fato_turma` | `turma`, `leciona` e `cursa` | coleção `turma` (só turmas que não vieram do Postgres) | Turmas de 2020 a 2026, de todos os níveis, em qualquer situação menos EXCLUIDA | — |
 
 Regras de padronização aplicadas pelos pipelines:
 
@@ -111,9 +111,20 @@ Regras de padronização aplicadas pelos pipelines:
   prioridade: do MongoDB entra só o professor ou a turma que não existe no PostgreSQL. Com os dados do
   script, o MongoDB devolve 15 professores e 27 turmas e não acrescenta nenhuma linha. Uma turma apagada
   do PostgreSQL pelo CRUD da Parte 1 continuaria chegando pelo MongoDB.
-- **Turmas sem professor.** As 5 turmas do script sem registro em `leciona` entram com o professor nulo.
-- **Semestres sem turma de graduação.** A dimensão semestre é montada com todas as turmas da UFS, então
-  traz também o período 0 de cada ano, que só turmas de outros níveis usam.
+- **Todos os níveis entram.** A dimensão disciplina e o fato não filtram por nível, então turmas de
+  residência e de outros níveis aparecem junto com a graduação (por exemplo, a RMUEPH0042). O esquema não
+  guarda o nível do componente; para separar a graduação nas consultas, o caminho é acrescentar a coluna
+  `nivel` em `dim_disciplina`.
+- **Turmas EXCLUIDA ficam de fora.** Na situação EXCLUIDA o CSV traz o registro de uma turma apagada, que
+  duplica a turma real (CONSOLIDADA) com 0 matriculados. Todas as outras situações entram.
+- **Turmas sem professor.** As 5 turmas do script sem registro em `leciona` e as turmas do CSV sem docente
+  informado entram com o professor nulo. Por isso as consultas devem usar `LEFT JOIN dim_professor`: com
+  `JOIN` essas turmas somem do resultado.
+- **Turmas sem departamento.** Algumas turmas têm como responsável uma unidade que não é do tipo
+  Departamento (por exemplo, a PRMU-EPH), e a `dim_departamento` só tem departamentos. Elas entram no fato
+  com `sk_departamento` nulo, em vez de serem descartadas. Também pede `LEFT JOIN dim_departamento`.
+- **Semestres.** A dimensão semestre é montada com todas as turmas da UFS, então traz também o período 0
+  de cada ano, usado por turmas de outros níveis, como a residência.
 
 ## 3. Usuário do ETL
 
@@ -215,9 +226,11 @@ longo do semestre, então um download mais novo pode dar números um pouco difer
 |---|---|
 | `dim_semestre` | 36 |
 | `dim_departamento` | 111 |
-| `dim_disciplina` | 13.002 |
-| `dim_professor` | 3.247 (1.810 do CSV de docentes, 15 do script, 1.422 só com o nome) |
-| `fato_turma` | 92.404 (92.377 do CSV, em 72.466 turmas; 27 do PostgreSQL; 0 do MongoDB) |
+| `dim_disciplina` | 19.606 |
+| `dim_professor` | 3.559 (1.810 do CSV de docentes, 15 do script, 1.734 só com o nome) |
+| `fato_turma` | 103.433 (103.406 do CSV, em 80.407 turmas; 27 do PostgreSQL; 0 do MongoDB) |
+
+No fato do CSV, 168 linhas ficam sem professor (turma sem docente informado) e 10.515 sem departamento (unidade responsável que não é departamento). No PostgreSQL, 5 linhas ficam sem professor.
 
 ## 5. Rodar na AWS e no dia da avaliação
 
